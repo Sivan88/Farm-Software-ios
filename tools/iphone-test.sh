@@ -4,7 +4,7 @@
 set -u
 APP=build/Build/Products/Debug-iphonesimulator/App.app
 ID=$(defaults read "$PWD/$APP/Info.plist" CFBundleIdentifier)
-mkdir -p pictures
+rm -rf pictures; mkdir -p pictures
 DEV=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
 l=[d for r,v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in v if d['name'].startswith('iPhone')]

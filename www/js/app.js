@@ -183,15 +183,20 @@
   /* iPhone slides the whole page up behind the keyboard. Fit the app into the visible part instead, so Save stays in reach. */
   const vv = globalThis.visualViewport;
   if (vv) {
+    /* innerHeight itself shrinks with the keyboard here, so remember the tallest it was at this width */
+    let wide = 0, tall = 0;
     const fit = () => {
-      const up = innerWidth < 620 && innerHeight - vv.height > 120 && vv.scale < 1.01;
+      if (wide !== innerWidth) { wide = innerWidth; tall = 0; }
+      tall = Math.max(tall, innerHeight, vv.height);
+      const up = innerWidth < 620 && tall - vv.height > 120 && vv.scale < 1.01;
+      if (up && scrollY) scrollTo(0, 0);
       const was = document.body.classList.contains('keyboard');
       document.body.classList.toggle('keyboard', up);
       app.style.height = up ? vv.height + 'px' : ''; app.style.top = up ? vv.offsetTop + 'px' : ''; app.style.bottom = up ? 'auto' : '';
       const el = document.activeElement;
       if (up && !was && el && el.closest('.sheetbody') && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
     };
-    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+    fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
   }
   /* the phone may sleep for days with the app open: show the new day when it wakes */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && F.store && !s.sheet && day !== F.today()) { s.ym = F.monthOf(F.today()); draw(); } });

@@ -12,10 +12,11 @@
     const cut = [...document.querySelectorAll('#app b,#app span,#app h1,#app h2,#app button,#app p,#app dd')].filter(e => !e.closest('svg,.sr,[hidden],.addgrid') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline');
     ok('width ' + name, !out.length && !cut.length, [...out, ...cut].slice(0, 4).map(e => `${e.tagName}.${e.className && e.className.baseVal === undefined ? e.className : ''}:${(e.textContent || '').trim().slice(0, 20)}`).join(' | '));
     const small = [...document.querySelectorAll('.f input:not([type=radio]):not([type=checkbox]),.f select,.f textarea')].filter(e => !e.closest('[hidden]') && (e.offsetHeight < 44 || e.offsetWidth < (e.closest('.unit') ? 40 : e.closest('.f').offsetWidth - 2)));
-    if ($('#form')) { const r = $('#form header').getBoundingClientRect(), v = visualViewport; ok('boxes ' + name, !small.length, small.map(e => `${e.id} ${e.offsetWidth}x${e.offsetHeight}`).join(' | ')); ok('Save in reach ' + name, r.top >= v.offsetTop - 1 && r.bottom < v.offsetTop + v.height, `top ${Math.round(r.top)} view ${Math.round(v.offsetTop)}+${Math.round(v.height)} of ${innerHeight}`); ok('no message on top ' + name, !$('#toast').textContent); }
+    if ($('#form')) { const r = $('#form header').getBoundingClientRect(), v = visualViewport, y = r.top + scrollY; ok('boxes ' + name, !small.length, small.map(e => `${e.id} ${e.offsetWidth}x${e.offsetHeight}`).join(' | ')); ok('Save in reach ' + name, y >= v.pageTop - 1 && y + r.height < v.pageTop + v.height, `header ${Math.round(r.top)}, scrolled ${Math.round(scrollY)}, view ${Math.round(v.offsetTop)} page ${Math.round(v.pageTop)} height ${Math.round(v.height)}, window ${innerHeight}, app ${$('#app').style.cssText}`); ok('no message on top ' + name, !$('#toast').textContent); }
     say('SHOT ' + name); await wait(3200);
   };
   const scroll = y => { const s = $('.sheetbody') || $('#screen'); s.scrollTop = y; return wait(250); };
+  const turn = +(localStorage.getItem('tour') || 0) + 1; localStorage.setItem('tour', turn);
   await F.booted; await wait(800);
   say(`INFO ${navigator.userAgent} ${innerWidth}x${innerHeight} native=${F.platform.native}`);
   if (F.store.isEmpty()) {
@@ -27,9 +28,11 @@
   } else {
     ok('records are still there after closing', F.store.list('crop').length === 1 && F.store.list('money').length === 1 && F.store.list('money')[0].amount === 102000);
     await shot('reopened');
+    if (turn === 2) return say('END');
   }
   F.real = F.store; F.store = await F.createStore({ memory: true, records: F.sample() }); F.state.sub = null; F.state.tab = 'today'; F.draw(true); await wait(300);
   await shot('today'); await scroll(9999); await shot('today-end');
+  if (turn > 2) { await tap('[data-tab=money]'); await shot('money'); await open('sale'); await shot('sale'); return say('END'); }
   await tap('[data-tab=crops]'); await tap('#screen [data-id=c3]'); await shot('crop'); await scroll(520); await shot('crop-diary');
   await tap('[data-tab=money]'); await shot('money'); await scroll(560); await shot('money-lists'); await scroll(1250); await shot('money-entries');
   await tap('[data-tab=tasks]'); await shot('tasks'); await tap('[data-act=done]'); await shot('undo');
