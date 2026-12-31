@@ -1,0 +1,32 @@
+2026-12-31 09:22:50.020 App[24799:71856] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/3F0F0EEC-F915-4EBB-98B7-EF07F4D0E8E9/Library/Cookies/in.farmmanager.app.binarycookies
+⚡️  Loading app at capacitor://localhost...
+⚡️  WebView loaded
+⚡️  To Native ->  LocalNotifications getPending 107659212
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - TOUR INFO Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 402x874 native=true
+⚡️  [log] - TOUR PASS records are still there after closing 
+⚡️  [log] - TOUR PASS width reopened 
+⚡️  [log] - TOUR SHOT reopened
+⚡️  [log] - TOUR PASS width today 
+⚡️  [log] - TOUR SHOT today
+⚡️  [log] - TOUR PASS width today-end 
+⚡️  [log] - TOUR SHOT today-end
+⚡️  [log] - TOUR PASS width weather 
+⚡️  [log] - TOUR SHOT weather
+⚡️  [log] - TOUR PASS width weather-hours 
+⚡️  [log] - TOUR SHOT weather-hours
+⚡️  [log] - TOUR PASS width weather-days 
+⚡️  [log] - TOUR SHOT weather-days
+⚡️  [log] - TOUR PASS width weather-end 
+⚡️  [log] - TOUR SHOT weather-end
+⚡️  [log] - TOUR PASS width money 
+⚡️  [log] - TOUR SHOT money
+⚡️  [log] - TOUR PASS width sale 
+⚡️  [log] - TOUR PASS boxes sale 
+⚡️  [log] - TOUR PASS Save in reach sale header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top sale 
+⚡️  [log] - TOUR SHOT sale
+⚡️  [log] - TOUR END
+in.farmmanager.app: 24799

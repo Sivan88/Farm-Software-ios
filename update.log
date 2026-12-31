@@ -1,0 +1,15 @@
+INFO version 0.1.1, records 0, offline copy false
+READY 0.1.1 with 10 records
+INFO version 0.1.1, records 10, offline copy true
+PASS the old version offers the update A new version is ready.Update
+SHOT offer
+INFO version 0.2.0, records 10, offline copy true
+PASS the new version runs 0.1.1 to 0.2.0
+PASS every record is still there, unchanged 8 records
+SHOT after
+PASS real forecast arrives in Safari 
+SHOT weather
+SHOT backup
+PASS the old version’s backup file opens 
+PASS the place is kept 
+END

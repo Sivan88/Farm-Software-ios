@@ -1,0 +1,136 @@
+2026-12-31 09:19:16.234 App[16671:51036] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/3F0F0EEC-F915-4EBB-98B7-EF07F4D0E8E9/Library/Cookies/in.farmmanager.app.binarycookies
+⚡️  Loading app at capacitor://localhost...
+⚡️  WebView loaded
+⚡️  To Native ->  LocalNotifications getPending 80486272
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - TOUR INFO Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 402x874 native=true
+⚡️  [log] - TOUR PASS width welcome 
+⚡️  [log] - TOUR SHOT welcome
+⚡️  To Native ->  LocalNotifications getPending 80486273
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - TOUR PASS width newcrop 
+⚡️  [log] - TOUR PASS boxes newcrop 
+⚡️  [log] - TOUR PASS Save in reach newcrop header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top newcrop 
+⚡️  [log] - TOUR SHOT newcrop
+⚡️  [log] - TOUR PASS width newcrop-end 
+⚡️  [log] - TOUR PASS boxes newcrop-end 
+⚡️  [log] - TOUR PASS Save in reach newcrop-end header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top newcrop-end 
+⚡️  [log] - TOUR SHOT newcrop-end
+⚡️  To Native ->  LocalNotifications getPending 80486274
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - TOUR PASS crop is stored 
+⚡️  [log] - TOUR PASS weight times rate 1020
+⚡️  [log] - TOUR PASS width sale 
+⚡️  [log] - TOUR PASS boxes sale 
+⚡️  [log] - TOUR PASS Save in reach sale header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top sale 
+⚡️  [log] - TOUR SHOT sale
+⚡️  [log] - TOUR PASS width sale-end 
+⚡️  [log] - TOUR PASS boxes sale-end 
+⚡️  [log] - TOUR PASS Save in reach sale-end header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top sale-end 
+⚡️  [log] - TOUR SHOT sale-end
+⚡️  To Native ->  LocalNotifications getPending 80486275
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - TOUR PASS sale is stored 
+⚡️  [log] - TOUR PASS width saved 
+⚡️  [log] - TOUR SHOT saved
+⚡️  [log] - TOUR PASS width place 
+⚡️  [log] - TOUR PASS boxes place 
+⚡️  [log] - TOUR PASS Save in reach place header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top place 
+⚡️  [log] - TOUR SHOT place
+⚡️  [log] - TOUR PASS place search answers MaduraiMadurai South, Madurai, Tamil NaduMaduraiTamil NaduSearch by © OpenStreetMap contributors
+⚡️  [log] - TOUR PASS width place-found 
+⚡️  [log] - TOUR PASS boxes place-found 
+⚡️  [log] - TOUR PASS Save in reach place-found header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top place-found 
+⚡️  [log] - TOUR SHOT place-found
+⚡️  To Native ->  LocalNotifications getPending 80486276
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  LocalNotifications getPending 80486277
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - TOUR PASS real forecast arrives 
+⚡️  [log] - TOUR PASS width live-today 
+⚡️  [log] - TOUR SHOT live-today
+⚡️  To Native ->  LocalNotifications getPending 80486278
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - TOUR PASS width live-weather 
+⚡️  [log] - TOUR SHOT live-weather
+⚡️  [log] - TOUR PASS width live-weather-2 
+⚡️  [log] - TOUR SHOT live-weather-2
+⚡️  To Native ->  LocalNotifications getPending 80486279
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - TOUR PASS width today 
+⚡️  [log] - TOUR SHOT today
+⚡️  [log] - TOUR PASS width today-end 
+⚡️  [log] - TOUR SHOT today-end
+⚡️  [log] - TOUR PASS width weather 
+⚡️  [log] - TOUR SHOT weather
+⚡️  [log] - TOUR PASS width weather-hours 
+⚡️  [log] - TOUR SHOT weather-hours
+⚡️  [log] - TOUR PASS width weather-days 
+⚡️  [log] - TOUR SHOT weather-days
+⚡️  [log] - TOUR PASS width weather-end 
+⚡️  [log] - TOUR SHOT weather-end
+⚡️  [log] - TOUR PASS width crop 
+⚡️  [log] - TOUR SHOT crop
+⚡️  [log] - TOUR PASS width crop-diary 
+⚡️  [log] - TOUR SHOT crop-diary
+⚡️  [log] - TOUR PASS width money 
+⚡️  [log] - TOUR SHOT money
+⚡️  [log] - TOUR PASS width money-lists 
+⚡️  [log] - TOUR SHOT money-lists
+⚡️  [log] - TOUR PASS width money-entries 
+⚡️  [log] - TOUR SHOT money-entries
+⚡️  [log] - TOUR PASS width tasks 
+⚡️  [log] - TOUR SHOT tasks
+⚡️  [log] - TOUR PASS width undo 
+⚡️  [log] - TOUR SHOT undo
+⚡️  [log] - TOUR PASS width add 
+⚡️  [log] - TOUR PASS boxes add 
+⚡️  [log] - TOUR PASS Save in reach add header 567, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top add 
+⚡️  [log] - TOUR SHOT add
+⚡️  [log] - TOUR PASS width expense 
+⚡️  [log] - TOUR PASS boxes expense 
+⚡️  [log] - TOUR PASS Save in reach expense header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top expense 
+⚡️  [log] - TOUR SHOT expense
+⚡️  [log] - TOUR PASS width spray-stop 
+⚡️  [log] - TOUR PASS boxes spray-stop 
+⚡️  [log] - TOUR PASS Save in reach spray-stop header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top spray-stop 
+⚡️  [log] - TOUR SHOT spray-stop
+⚡️  [log] - TOUR PASS width task 
+⚡️  [log] - TOUR PASS boxes task 
+⚡️  [log] - TOUR PASS Save in reach task header 62, scrolled 0, view 0 page 0 height 874, window 874, app 
+⚡️  [log] - TOUR PASS no message on top task 
+⚡️  [log] - TOUR SHOT task
+⚡️  [log] - TOUR PASS width task-keyboard 
+⚡️  [log] - TOUR PASS boxes task-keyboard 
+⚡️  [log] - TOUR PASS Save in reach task-keyboard header 62, scrolled 0, view 0 page 0 height 471, window 874, app height: 471px; top: 0px; bottom: auto;
+⚡️  [log] - TOUR PASS no message on top task-keyboard 
+⚡️  [log] - TOUR SHOT task-keyboard
+⚡️  [log] - TOUR PASS width settings 
+⚡️  [log] - TOUR SHOT settings
+⚡️  [log] - TOUR END
+in.farmmanager.app: 16671

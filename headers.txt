@@ -1,0 +1,18 @@
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Thu, 31 Dec 2026 09:10:18 GMT
+Content-Type: application/json
+Content-Length: 62619
+Connection: keep-alive
+Last-Modified: Thu, 31 Dec 2026 09:10:18 GMT
+Expires: Thu, 31 Dec 2026 09:42:07 GMT
+X-Backend-Host: b_157_249_79_118_loc
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET
+Access-Control-Allow-Headers: Origin
+Vary: Accept, Accept-Encoding
+X-Varnish: 4584249698
+Age: 0
+Via: 1.1 dalton-a (Varnish/7.7)
+Accept-Ranges: bytes
+
