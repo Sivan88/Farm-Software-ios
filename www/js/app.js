@@ -81,6 +81,12 @@
   function setDraft(d) { F.draft = d; if (F.store && F.store.memory) return; try { d ? localStorage.setItem('farm-draft', JSON.stringify(d)) : localStorage.removeItem('farm-draft'); } catch { /* a draft is a convenience only */ } }
   const readDraft = () => { try { const d = JSON.parse(localStorage.getItem('farm-draft')); return d && F.sheets[d.name] && F.sheets[d.name].label && (!d.o.id || F.store.get(d.o.id)) ? d : null; } catch { return null; } };
 
+  /* moves only the form, because scrollIntoView would also push the bar with Save off the screen */
+  function bring(el) {
+    const box = el && el.closest('.sheetbody'); if (!box) return;
+    const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.scrollTop += a.top + a.height / 2 - b.top - b.height / 2;
+  }
   let saving = false;
   async function submit() {
     if (saving || !s.sheet) return;
@@ -99,7 +105,7 @@
         const p = document.createElement('p'); p.className = 'err'; p.setAttribute('role', 'alert'); p.textContent = e.message;
         (box || $('.sheetbody')).append(p);
         if (e.confirm) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small danger'; b.textContent = e.confirm; b.onclick = () => { s.sheet.sure = true; submit(); }; p.append(b); }
-        if (el) { el.setAttribute('aria-invalid', 'true'); if (el.type !== 'radio') el.focus(); if (box.scrollIntoView) box.scrollIntoView({ block: 'center' }); }
+        if (el) { el.setAttribute('aria-invalid', 'true'); if (el.type !== 'radio') el.focus(); bring(box); }
       }
     } finally { saving = false; }
   }
@@ -194,7 +200,8 @@
       document.body.classList.toggle('keyboard', up);
       app.style.height = up ? vv.height + 'px' : ''; app.style.top = up ? vv.offsetTop + 'px' : ''; app.style.bottom = up ? 'auto' : '';
       const el = document.activeElement;
-      if (up && !was && el && el.closest('.sheetbody') && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+      app.scrollTop = sheet.scrollTop = 0;
+      if (up && !was && el) bring(el);
     };
     fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
   }
