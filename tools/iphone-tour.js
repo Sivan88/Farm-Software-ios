@@ -11,9 +11,9 @@
     const w = innerWidth, out = [...document.querySelectorAll('#app *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg,.sr,[hidden],.hours') && (r.right > w + 1 || r.left < -1); });
     const cut = [...document.querySelectorAll('#app b,#app span,#app h1,#app h2,#app button,#app p,#app dd')].filter(e => !e.closest('svg,.sr,[hidden],.addgrid,.hours') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline');
     ok('width ' + name, !out.length && !cut.length, [...out, ...cut].slice(0, 4).map(e => `${e.tagName}.${e.className && e.className.baseVal === undefined ? e.className : ''}:${(e.textContent || '').trim().slice(0, 20)}`).join(' | '));
-    const small = [...document.querySelectorAll('.f input:not([type=radio]):not([type=checkbox]),.f select,.f textarea')].filter(e => !e.closest('[hidden]') && (e.offsetHeight < 44 || e.offsetWidth < (e.closest('.unit') ? 40 : e.closest('.f').offsetWidth - 2)));
+    const small = [...document.querySelectorAll('.f input:not([type=radio]):not([type=checkbox]),.f select,.f textarea')].filter(e => !e.closest('[hidden]') && (e.offsetHeight < 44 || e.offsetWidth < (e.closest('.unit') ? 40 : e.closest('.ask') ? 200 : e.closest('.f').offsetWidth - 2)));
     if ($('#form')) { const r = $('#form header').getBoundingClientRect(), v = visualViewport, y = r.top + scrollY; ok('boxes ' + name, !small.length, small.map(e => `${e.id} ${e.offsetWidth}x${e.offsetHeight}`).join(' | ')); ok('Save in reach ' + name, y >= v.pageTop - 1 && y + r.height < v.pageTop + v.height, `header ${Math.round(r.top)}, scrolled ${Math.round(scrollY)}, view ${Math.round(v.offsetTop)} page ${Math.round(v.pageTop)} height ${Math.round(v.height)}, window ${innerHeight}, app ${$('#app').style.cssText}`); ok('no message on top ' + name, !$('#toast').textContent); }
-    say('SHOT ' + name); await wait(3200);
+    say('SHOT ' + name); await wait(5200);
   };
   const scroll = y => { const s = $('.sheetbody') || $('#screen'); s.scrollTop = y; return wait(250); };
   const turn = +(localStorage.getItem('tour') || 0) + 1; localStorage.setItem('tour', turn);

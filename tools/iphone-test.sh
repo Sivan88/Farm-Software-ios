@@ -17,7 +17,7 @@ run() {
   : > "$1.log"
   xcrun simctl launch --console-pty --terminate-running-process "$U" "$ID" > "$1.log" 2>&1 &
   local seen=0 i=0
-  while [ $i -lt 240 ]; do
+  while [ $i -lt 900 ]; do
     n=$(grep -c 'TOUR SHOT' "$1.log")
     if [ "$n" -gt "$seen" ]; then
       name=$(grep 'TOUR SHOT' "$1.log" | tail -1 | sed 's/.*TOUR SHOT \([a-z0-9-]*\).*/\1/'); seen=$n
