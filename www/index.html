@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Farm Manager</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- The app may only load its own files and cannot send anything out. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+<!-- The app may only load its own files. It may talk to two services: MET Norway for the forecast and OpenStreetMap to find a place. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'none'">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Farm">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -20,6 +20,7 @@
 <body>
 <div id="app"></div>
 <script src="js/core.js"></script>
+<script src="js/weather.js"></script>
 <script src="js/store.js"></script>
 <script src="js/platform.js"></script>
 <script src="js/ui.js"></script>

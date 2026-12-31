@@ -8,8 +8,8 @@
   const fill = o => { for (const [k, v] of Object.entries(o)) { let el = $('#form').elements[k]; if (el instanceof RadioNodeList) { el = [...el].find(x => x.value === v); el.checked = true; } else if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } };
   const ok = (name, yes, more = '') => say(`${yes ? 'PASS' : 'FAIL'} ${name} ${more}`);
   const shot = async name => {
-    const w = innerWidth, out = [...document.querySelectorAll('#app *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg,.sr,[hidden]') && (r.right > w + 1 || r.left < -1); });
-    const cut = [...document.querySelectorAll('#app b,#app span,#app h1,#app h2,#app button,#app p,#app dd')].filter(e => !e.closest('svg,.sr,[hidden],.addgrid') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline');
+    const w = innerWidth, out = [...document.querySelectorAll('#app *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg,.sr,[hidden],.hours') && (r.right > w + 1 || r.left < -1); });
+    const cut = [...document.querySelectorAll('#app b,#app span,#app h1,#app h2,#app button,#app p,#app dd')].filter(e => !e.closest('svg,.sr,[hidden],.addgrid,.hours') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline');
     ok('width ' + name, !out.length && !cut.length, [...out, ...cut].slice(0, 4).map(e => `${e.tagName}.${e.className && e.className.baseVal === undefined ? e.className : ''}:${(e.textContent || '').trim().slice(0, 20)}`).join(' | '));
     const small = [...document.querySelectorAll('.f input:not([type=radio]):not([type=checkbox]),.f select,.f textarea')].filter(e => !e.closest('[hidden]') && (e.offsetHeight < 44 || e.offsetWidth < (e.closest('.unit') ? 40 : e.closest('.f').offsetWidth - 2)));
     if ($('#form')) { const r = $('#form header').getBoundingClientRect(), v = visualViewport, y = r.top + scrollY; ok('boxes ' + name, !small.length, small.map(e => `${e.id} ${e.offsetWidth}x${e.offsetHeight}`).join(' | ')); ok('Save in reach ' + name, y >= v.pageTop - 1 && y + r.height < v.pageTop + v.height, `header ${Math.round(r.top)}, scrolled ${Math.round(scrollY)}, view ${Math.round(v.offsetTop)} page ${Math.round(v.pageTop)} height ${Math.round(v.height)}, window ${innerHeight}, app ${$('#app').style.cssText}`); ok('no message on top ' + name, !$('#toast').textContent); }
@@ -25,6 +25,11 @@
     ok('crop is stored', F.store.list('crop').length === 1);
     await open('sale'); fill({ kg: '42.5', rate: '24' }); ok('weight times rate', $('#amount').value === '1020', $('#amount').value); await shot('sale'); await scroll(700); await shot('sale-end'); await tap('#save'); await wait(300);
     ok('sale is stored', F.store.list('money')[0].amount === 102000); await shot('saved');
+    /* the real weather service and the real place search, for a big city that is not the farm */
+    await open('place'); await shot('place'); fill({ q: 'Madurai' }); await tap('[data-act=findplace]'); for (let i = 0; i < 40 && !$('#found .mrow'); i++) await wait(300);
+    ok('place search answers', !!$('#found .mrow'), $('#found').textContent.slice(0, 120)); await shot('place-found'); fill({ coords: '9.93, 78.12', placename: 'Madurai' }); await tap('#save');
+    for (let i = 0; i < 90 && !(F.wx.data() || F.wx.error); i++) await wait(300);
+    ok('real forecast arrives', !!F.wx.data(), F.wx.error); await wait(300); await shot('live-today'); await tap('[data-act=weather]'); await shot('live-weather'); await scroll(520); await shot('live-weather-2'); await tap('[data-act=back]');
   } else {
     ok('records are still there after closing', F.store.list('crop').length === 1 && F.store.list('money').length === 1 && F.store.list('money')[0].amount === 102000);
     await shot('reopened');
@@ -32,6 +37,7 @@
   }
   F.real = F.store; F.store = await F.createStore({ memory: true, records: F.sample() }); F.state.sub = null; F.state.tab = 'today'; F.draw(true); await wait(300);
   await shot('today'); await scroll(9999); await shot('today-end');
+  await scroll(0); await tap('[data-act=weather]'); await shot('weather'); await scroll(560); $('.hours').scrollLeft = 1500; await shot('weather-hours'); await scroll(1150); await shot('weather-days'); await scroll(9999); await shot('weather-end'); await tap('[data-act=back]');
   if (turn > 2) { await tap('[data-tab=money]'); await shot('money'); await open('sale'); await shot('sale'); return say('END'); }
   await tap('[data-tab=crops]'); await tap('#screen [data-id=c3]'); await shot('crop'); await scroll(520); await shot('crop-diary');
   await tap('[data-tab=money]'); await shot('money'); await scroll(560); await shot('money-lists'); await scroll(1250); await shot('money-entries');

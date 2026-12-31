@@ -14,15 +14,34 @@
     money: '<path d="M7 5h10M7 9.500h10M7 5h3.500a4.500 4.500 0 0 1 0 9H7l7.500 6.500"/>',
     tasks: '<path d="m4 6.500 1.500 1.500L8 5.500M4 12.500 5.500 14 8 11.500M4 18.500 5.500 20 8 17.500M11.500 7H20M11.500 13H20M11.500 19H20"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.200M12 18.300v2.200M3.500 12h2.200M18.300 12h2.200M6 6l1.550 1.550M16.450 16.450 18 18M18 6l-1.550 1.550M7.550 16.450 6 18"/>',
+    gear: '<path d="M10.36 4.89L10.73 2.38L13.27 2.38L13.64 4.89L15.87 5.81L17.90 4.30L19.70 6.10L18.19 8.13L19.11 10.36L21.62 10.73L21.62 13.27L19.11 13.64L18.19 15.87L19.70 17.90L17.90 19.70L15.87 18.19L13.64 19.11L13.27 21.62L10.73 21.62L10.36 19.11L8.13 18.19L6.10 19.70L4.30 17.90L5.81 15.87L4.89 13.64L2.38 13.27L2.38 10.73L4.89 10.36L5.81 8.13L4.30 6.10L6.10 4.30L8.13 5.81z"/><circle cx="12" cy="12" r="3"/>', /* a closed outline with teeth: loose rays looked like a sun */
     back: '<path d="m14.500 5-7 7 7 7"/>', next: '<path d="m9.500 5 7 7-7 7"/>', check: '<path d="m5.500 12.500 4.200 4.200L18.500 8"/>',
     share: '<path d="M12 15V4M8 7.500 12 3.500l4 4M6 11.500V20h12v-8.500"/>', repeat: '<path d="M5 11a6 6 0 0 1 6-6h7M15.500 2.500 18 5l-2.500 2.500M19 13a6 6 0 0 1-6 6H6M8.500 21.500 6 19l2.500-2.500"/>',
     sale: '<path d="M4 9h16l-1.500 10h-13zM8.500 9 12 4l3.500 5"/>', spend: '<path d="M4 7h16v11H4zM4 10.500h16M15.500 14.500H17"/>',
     pick: '<path d="M12 8c-4 0-6 2.500-6 5.500S8.500 20 12 20s6-3.500 6-6.500S16 8 12 8zM12 8V4M12 5.500c1.500-2 3.500-2 4.500-1.500"/>',
     work: '<path d="M5 20 15 10M13 5.500c2-1.500 4.500-1.500 6 0-1 .5-2 1.500-2 3 1.500 0 2.500-1 3-2 1.500 2-.5 5-3 5-1 0-1.500-.200-2-.500L9 17"/>',
-    warn: '<path d="M12 4 3 19.500h18zM12 10v4.500M12 17v.200"/>'
+    warn: '<path d="M12 4 3 19.500h18zM12 10v4.500M12 17v.200"/>',
+    drop: '<path d="M12 3.500c3.500 4.300 5.500 7.300 5.500 10.200a5.500 5.500 0 0 1-11 0c0-2.900 2-5.900 5.500-10.200z"/>',
+    spray: '<path d="M8 10.500h6.500V20H8zM9.500 10.500V7H13v3.500M9.500 7 8 4.500h6M17.500 4.500h.010M20.500 3h.010M20.500 6h.010"/>',
+    hot: '<path d="M14 13.700V6a2.500 2.500 0 0 0-5 0v7.700a4 4 0 1 0 5 0zM11.500 9.500v7"/>',
+    pin: '<path d="M12 21c4-4.500 6.500-7.800 6.500-11a6.500 6.500 0 0 0-13 0c0 3.200 2.500 6.500 6.500 11z"/><circle cx="12" cy="10" r="2.200"/>',
+    again: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4v5h-5"/>', up: '<path d="M12 20V4M6 10l6-6 6 6"/>'
   };
   F.icon = (n, cls) => h`<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${F.raw(I[n])}</svg>`;
+
+  F.windArrow = from => h`<svg class="i tiny" style="transform:rotate(${(Math.round(from || 0) + 180) % 360}deg)" viewBox="0 0 24 24" aria-hidden="true">${F.raw(I.up)}</svg>`;
+  /* The sky in colour and filled in, so a sun here never looks like a button. Always shown with words beside it. */
+  F.skyIcon = (sky, cls) => {
+    const cloud = (x, y, k, c) => `<path transform="translate(${x} ${y}) scale(${k})" fill="${c}" d="M8 26a7 7 0 0 1-.6-14A9.500 9.500 0 0 1 25.500 10.500 8 8 0 0 1 25 26z"/>`;
+    const sun = (x, y, r) => { let o = `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--sun)"/>`; for (let a = 0; a < 360; a += 45) o += `<path d="M${x} ${y - r - 2.500}v-3" stroke="var(--sun)" stroke-width="2.600" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`; return o; };
+    const moon = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" fill="var(--moon)" d="M20 17.500A9.500 9.500 0 0 1 8.500 6 10 10 0 1 0 20 17.500z"/>`;
+    const orb = (x, y, r) => sky.night ? moon(x - 12 * r / 7, y - 12 * r / 7, r / 7) : sun(x, y, r);
+    const drops = n => [[11, 28], [18, 30], [25, 28]].slice(3 - n).map(([x, y]) => `<path d="M${x} ${y}l-2 5" stroke="var(--rain)" stroke-width="2.800" stroke-linecap="round"/>`).join('');
+    const wet = { light: 1, rain: 2, heavy: 3 }[sky.key], bolt = sky.thunder ? '<path d="M19 21l-5 8h4l-2 6 7-9h-4l3-5z" fill="var(--sun)"/>' : '';
+    const pic = wet ? cloud(1, 0, 1, 'var(--cloud)') + (bolt ? '' : drops(wet)) + bolt : sky.key === 'clearsky' ? orb(18, 18, 7.5) : sky.key === 'fair' ? orb(17, 16, 7) + cloud(16, 17, .55, 'var(--cloud)')
+      : sky.key === 'partlycloudy' ? orb(23, 13, 6) + cloud(1, 9, .85, 'var(--cloud)') : sky.key === 'fog' ? '<path d="M6 12h24M9 18h20M6 24h24" stroke="var(--cloud)" stroke-width="3" stroke-linecap="round"/>' : cloud(9, 1, .75, 'var(--cloud2)') + cloud(1, 7, .95, 'var(--cloud)');
+    return h`<svg class="sky ${cls || ''}" viewBox="0 0 36 36" aria-hidden="true">${F.raw(pic)}${wet ? '' : F.raw(bolt)}</svg>`;
+  };
 
   /* A bed seen from the path beside it: red soil, rows of plants that grow with the
      crop's days, and fruit in the crop's own colour once picking starts. */

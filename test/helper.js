@@ -13,15 +13,16 @@ exports.start = async ({ idb, demo, local, now, setup } = {}) => {
   if (demo) w.FARM_DEMO = true;
   for (const k in local || {}) w.localStorage.setItem(k, local[k]);
   if (setup) setup(w);
-  for (const f of ['core', 'store', 'platform', 'ui', 'sample', 'views', 'forms', 'app']) {
+  w.setInterval = f => { w.tick = f; return 0; }; /* a running timer would keep the tests from ending */
+  for (const f of ['core', 'weather', 'store', 'platform', 'ui', 'sample', 'views', 'forms', 'app']) {
     w.eval(fs.readFileSync(path.join(www, 'js', f + '.js'), 'utf8'));
-    if (f === 'core' && now) w.eval(`Farm.now = () => new Date('${now}')`);
+    if (f === 'core' && now) w.eval(`Farm.now = () => new Date(globalThis.testNow || '${now}')`);
   }
   await w.Farm.booted;
   const d = w.document, $ = q => d.querySelector(q);
   const api = {
     w, d, $, F: w.Farm, errors, text: q => ($(q || '#screen').textContent || '').replace(/\s+/g, ' ').trim(),
-    async tap(q) { const el = typeof q === 'string' ? $(q) : q; if (!el) throw new Error('Nothing to tap: ' + q); el.click(); await wait(25); },
+    at: t => { w.testNow = t; }, async tap(q) { const el = typeof q === 'string' ? $(q) : q; if (!el) throw new Error('Nothing to tap: ' + q); el.click(); await wait(25); },
     async say(q, words) { const el = [...d.querySelectorAll(q)].find(e => e.textContent.includes(words) && !e.closest('[hidden]')); if (!el) throw new Error(`No ${q} with "${words}"`); await api.tap(el); },
     fill(o) {
       for (const [k, v] of Object.entries(o)) {

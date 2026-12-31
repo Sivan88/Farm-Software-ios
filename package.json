@@ -1,6 +1,6 @@
 {
   "name": "farm-manager",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Farm money, crops and tasks for iPhone",
   "scripts": { "test": "node --test \"test/*.test.js\"" },

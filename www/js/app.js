@@ -12,13 +12,14 @@
   const screen = $('#screen'), sheet = $('#sheet'), tabs = $('#tabs');
 
   function draw(top) {
-    const y = screen.scrollTop;
+    const y = screen.scrollTop, side = $('.hours') && $('.hours').scrollLeft;
     day = F.today();
     const started = F.store && (!F.store.isEmpty() || F.store.setting('started') || F.store.memory);
     tabs.hidden = !started;
     if (!started) screen.innerHTML = F.views.welcome();
     else if (s.sub && s.sub.crop) screen.innerHTML = F.views.crop(s.sub.crop);
     else if (s.sub && s.sub.settings) screen.innerHTML = F.views.settings();
+    else if (s.sub && s.sub.weather) screen.innerHTML = F.views.weather();
     else screen.innerHTML = F.views[s.tab](s);
     for (const b of tabs.querySelectorAll('[data-tab]')) b.toggleAttribute('aria-current', b.dataset.tab === s.tab);
     for (const b of tabs.querySelectorAll('[aria-current]')) b.setAttribute('aria-current', 'page');
@@ -26,6 +27,7 @@
     bar.hidden = !(F.store && F.store.memory);
     bar.innerHTML = h`Sample farm. Changes are not kept.${P.demo ? '' : h` <button data-act="leavesample">Leave</button>`}`;
     screen.scrollTop = top ? 0 : y;
+    if (side && !top && $('.hours')) $('.hours').scrollLeft = side;
     if (F.store && !F.store.memory) P.syncAlerts(F.store.list('task'));
   }
   F.draw = draw;
@@ -110,6 +112,40 @@
     } finally { saving = false; }
   }
 
+  /* ---------- weather ---------- */
+  /* draws again only where weather is on the screen, so it never disturbs typing */
+  const onWeather = () => F.store && !s.sheet && ((s.tab === 'today' && !s.sub) || (s.sub && s.sub.weather));
+  F.getWeather = async asked => {
+    if (!F.store || F.store.memory) return;
+    const p = F.wx.refresh(asked);
+    if (F.wx.busy() && onWeather()) draw();
+    const r = await p;
+    if (r && r !== 'newest' && onWeather()) draw();
+    return r;
+  };
+  const choosePlace = (name, lat, lon) => { const set = setter($('#form')); set('coords', `${lat}, ${lon}`); if (name) set('placename', name); };
+  async function findPlace() {
+    const box = $('#found'), q = $('#q').value.trim();
+    if (q.length < 3) { box.innerHTML = h`<p class="hint">Write at least 3 letters.</p>`; return; }
+    box.innerHTML = h`<p class="hint">Looking…</p>`;
+    let html;
+    try {
+      const l = await F.wx.find(q);
+      html = l.length ? h`<ul class="list">${l.map(x => h`<li><button type="button" class="mrow" data-act="pickplace" data-name="${x.name}" data-lat="${x.lat}" data-lon="${x.lon}"><span class="grow"><b>${x.name}</b><span>${x.more}</span></span></button></li>`)}</ul><p class="hint">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>` : h`<p class="hint">Nothing found. Try the nearest town, or write the latitude and longitude.</p>`;
+    } catch { html = h`<p class="hint">${navigator.onLine === false ? 'There is no internet now.' : 'The place search could not be reached.'} You can write the latitude and longitude instead.</p>`; }
+    if (box.isConnected) box.innerHTML = html;
+  }
+  function herePlace() {
+    const say = t => { const el = $('#here'); if (el) el.textContent = t; };
+    say('Finding this phone…');
+    navigator.geolocation.getCurrentPosition(p => {
+      if (!$('#here')) return;
+      const lat = F.wx.coord(p.coords.latitude), lon = F.wx.coord(p.coords.longitude);
+      if (!F.wx.inIndia(lat, lon)) return say('This phone is not in India now, so it is not at the farm. Find the farm by name instead.');
+      choosePlace('', lat, lon); say('Found. Tap Save if you are at the farm.');
+    }, e => say(e.code === 1 ? 'This phone did not allow it. Find the farm by name instead.' : 'This phone could not find where it is. Try outside, or find the farm by name.'), { maximumAge: 6e5, timeout: 20000 });
+  }
+
   /* ---------- actions ---------- */
   async function setDone(id) {
     const t = F.store.get(id); if (!t || t.doneOn) return;
@@ -143,9 +179,14 @@
     const r = await P.saveFile(`farm-money-${s.period === 'month' ? s.ym : s.period === 'year' ? range.from.slice(0, 4) + '-' + range.to.slice(0, 4) : 'all'}.csv`, F.moneyCsv(l, F.cropName), 'text/csv');
     if (r === 'saved') toast(`${l.length} entries saved.`);
   }
-  async function useStore(st) { F.store = st; s.sheet = null; F.draft = st.memory ? null : readDraft(); s.sub = null; s.tab = 'today'; draw(true); }
+  async function useStore(st) { F.store = st; s.sheet = null; F.draft = st.memory ? null : readDraft(); s.sub = null; s.tab = 'today'; draw(true); F.getWeather(); }
 
   const acts = {
+    weather: () => { go(s.tab, { weather: true }); F.getWeather(); },
+    wxagain: async () => { const r = await F.getWeather(true); toast(r === 'new' ? 'This is the newest forecast.' : r === 'newest' ? 'You already have the newest forecast. A new one comes about every 6 hours.' : F.wx.error); },
+    findplace: findPlace, hereplace: herePlace,
+    pickplace: d => { choosePlace(d.name, d.lat, d.lon); $('#found').innerHTML = h`<p class="hint">Chosen: ${d.name}. Tap Save.</p>`; },
+    dropplace: async () => { await F.store.setSetting('place', null); F.wx.forget(); close(); draw(); toast('The place is removed.'); },
     tab: d => go(d.tab), back: () => go(s.tab), settings: () => go(s.tab, { settings: true }), crop: d => { if (s.tab === 'today' || s.tab === 'tasks') s.tab = 'crops'; go(null, { crop: d.id }); },
     open: d => open(d.sheet, { id: d.id, crop: d.crop, kind: d.kind }), close: () => close(),
     done: d => setDone(d.id),
@@ -162,7 +203,7 @@
     sample: async () => { F.real = F.store; await useStore(await F.createStore({ memory: true, records: F.sample() })); },
     leavesample: async () => { await useStore(F.real || await F.createStore()); },
     merge: async () => { const n = await F.store.merge(s.sheet.o.backup.records); close(); draw(true); toast(n ? `${n} records brought in.` : 'This phone already has everything in that file.'); },
-    replace: async () => { const b = s.sheet.o.backup; await F.store.replaceAll(b.records.filter(r => r.type !== 'setting')); if (!F.store.memory) { await F.store.setSetting('started', true); P.keepStorage(); } close(); s.sub = null; s.tab = 'today'; draw(true); toast('Your farm is here.'); }
+    replace: async () => { const b = s.sheet.o.backup, place = F.store.setting('place'); await F.store.replaceAll(b.records.filter(r => r.type !== 'setting')); if (!F.store.memory) { await F.store.setSetting('started', true); if (place) await F.store.setSetting('place', place); P.keepStorage(); } close(); s.sub = null; s.tab = 'today'; draw(true); toast('Your farm is here.'); }
   };
   app.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b || !acts[b.dataset.act]) return;
@@ -184,6 +225,7 @@
   document.addEventListener('keydown', e => {
     if (!s.sheet) return;
     if (e.key === 'Escape') { close(); draw(); }
+    if (e.key === 'Enter' && e.target.id === 'q') { e.preventDefault(); findPlace(); }
     if (e.key === 'Tab') { const l = [...sheet.querySelectorAll('button,input,select,textarea')].filter(x => !x.closest('[hidden]') && !x.disabled); const a = l[0], z = l[l.length - 1]; if (e.shiftKey && (document.activeElement === a || document.activeElement.id === 'sheet-title')) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
   });
   /* iPhone slides the whole page up behind the keyboard. Fit the app into the visible part instead, so Save stays in reach. */
@@ -206,7 +248,14 @@
     fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
   }
   /* the phone may sleep for days with the app open: show the new day when it wakes */
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && F.store && !s.sheet && day !== F.today()) { s.ym = F.monthOf(F.today()); draw(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !F.store) return;
+    if (!s.sheet && day !== F.today()) { s.ym = F.monthOf(F.today()); draw(); } else if (onWeather()) draw();
+    F.getWeather();
+  });
+  addEventListener('online', () => F.getWeather());
+  /* while the app stays open, the hours move on */
+  setInterval(() => { if (!document.hidden && onWeather()) { draw(); F.getWeather(); } }, 10 * 6e4);
 
   F.boot = async restored => {
     s.ym = F.monthOf(F.today());
@@ -217,6 +266,7 @@
       draw(true);
       if (restored && restored.draft) open(restored.draft.name, restored.draft.o, restored.draft.v);
       if (!P.demo && !F.store.isEmpty()) P.keepStorage();
+      F.getWeather();
     } catch (e) {
       console.error(e);
       screen.innerHTML = h`<div class="empty"><h3>The app could not open its records</h3><p>${e.message || 'Close the app fully and open it again.'} Private browsing in Safari does not allow records to be kept.</p></div>`;

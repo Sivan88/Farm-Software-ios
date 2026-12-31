@@ -1,4 +1,4 @@
-/* The five screens: Today, Crops, one crop, Money, Tasks, and Settings. */
+/* The screens: Today, Weather, Crops, one crop, Money, Tasks, and Settings. */
 (function (F) {
   'use strict';
   const h = F.h, icon = F.icon, V = F.views = {};
@@ -26,6 +26,63 @@
       <span class="amt ${m.dir}">${m.dir === 'in' ? '+' : '−'}${rs(m.amount)}${m.paid ? '' : h`<small>${m.dir === 'in' ? 'To collect' : 'To pay'}</small>`}</span></button></li>`;
   const head = (title, right, back) => h`<header class="top">${back ? h`<button class="iconbtn" data-act="back" aria-label="Back">${icon('back')}</button>` : ''}<h1 id="page-title" tabindex="-1">${title}</h1><div class="right">${right || ''}</div></header>`;
 
+  /* ---------- weather ---------- */
+  const X = F.wx, deg = n => `${Math.round(n)}°`;
+  /* everything a weather screen needs, or why there is nothing to show */
+  const forecast = () => {
+    const place = X.place(), now = F.now().getTime(), d = place && X.data(), age = d && X.age(d, now);
+    return { place, now, d: age === 'gone' ? null : d, gone: age === 'gone', age, cur: d && age !== 'gone' && X.current(d, now) };
+  };
+  const madeOn = (d, now) => `${X.dayIn(d.made, now)} at ${X.clock(d.made)}`;
+  const oldNote = w => {
+    const why = X.error ? `${X.error} ` : '';
+    if (w.age === 'stale') return h`<p class="stop wide">${icon('warn')}<span>Old forecast, made ${madeOn(w.d, w.now)}. ${why}The weather may have changed, so there is no advice for spraying or watering from it.</span></p>`;
+    if (w.age === 'old') return h`<p class="stop wide">${icon('warn')}<span>This forecast is getting old. It was made ${madeOn(w.d, w.now)}. ${why}</span></p>`;
+    return '';
+  };
+  const noForecast = w => X.busy() ? h`<p class="quiet">Getting the forecast…</p>` : h`<p class="quiet">${w.gone ? 'The last forecast on this phone is too old to show. ' : 'There is no forecast on this phone yet. '}${X.error || 'It needs internet.'}</p><button class="btn small ghost gap" data-act="wxagain">Try again</button>`;
+  const advice = w => {
+    const spray = X.spray(w.d, w.now, w.place), water = X.water(w.d, w.now, w.place);
+    return [{ icon: 'spray', ...spray }, water && { icon: 'drop', ...water }].filter(Boolean);
+  };
+  const weatherCard = () => {
+    const w = forecast();
+    if (!w.place) return h`<section class="wx"><div class="sec"><h2>Weather</h2></div><p class="quiet">See rain, wind, and good times to spray and water.</p><button class="btn small ghost gap" data-act="open" data-sheet="place">${icon('pin')} Set the farm’s place</button></section>`;
+    if (!w.cur) return h`<section class="wx"><div class="sec"><h2>Weather</h2><button class="link" data-act="weather">See more</button></div>${noForecast(w)}</section>`;
+    const c = w.cur, sky = X.sky(c.sym), rain = X.rainIn(w.d, w.now, w.now + 24 * X.HOUR);
+    return h`<section class="wx"><div class="sec"><h2>Weather</h2><button class="link" data-act="weather">See more</button></div>
+      <button class="wxnow" data-act="weather">${F.skyIcon(sky, 'big')}<b>${deg(c.temp)}</b><span class="grow"><strong>${sky.text}</strong><span>${rain < 0.05 ? 'No rain' : `Rain ${X.mm(rain)} mm`} in 24 hours</span><span>Wind ${Math.round(c.wind)} km/h from ${X.from(c.dir)}</span></span></button>
+      ${w.age === 'stale' ? oldNote(w) : h`${oldNote(w)}<ul class="says">${[...X.notes(w.d, w.now, w.place).filter(n => n.icon === 'warn'), ...advice(w)].map(a => h`<li>${icon(a.icon)}<span>${a.title}</span></li>`)}</ul>`}</section>`;
+  };
+  const SPRAY = { yes: 'Good', maybe: 'Breezy', no: 'No', dark: '' };
+  V.weather = () => {
+    const w = forecast(), c = w.cur, demo = st().memory;
+    const place = w.place && h`<p class="wxplace">${icon('pin')}<span>${w.place.name}</span>${demo ? '' : h`<button class="link" data-act="open" data-sheet="place">Change</button>`}</p>`;
+    const top = head('Weather', w.place && !demo ? h`<button class="iconbtn" data-act="wxagain" aria-label="Get the newest forecast">${icon('again')}</button>` : '', true);
+    if (!w.place) return h`${top}<div class="empty"><h3>Where is the farm?</h3><p>The forecast is for the farm, not for where this phone is.</p><button class="btn" data-act="open" data-sheet="place">Set the farm’s place</button></div>`;
+    if (!c) return h`${top}${place}<section>${noForecast(w)}</section>${aboutWeather(w)}`;
+    const sky = X.sky(c.sym), days = X.days(w.d, w.now, w.place.lat).slice(0, 7), next = X.ahead(w.d, w.now).filter(s => s.h === 1 && s.t < w.now + 48 * X.HOUR).slice(0, 48), loss = days.find(x => x.loss != null), rain = X.rainIn(w.d, w.now, w.now + 24 * X.HOUR);
+    const says = w.age === 'stale' ? [] : [...X.notes(w.d, w.now, w.place).filter(n => n.icon === 'warn'), ...advice(w), ...X.notes(w.d, w.now, w.place).filter(n => n.icon !== 'warn')];
+    const fact = (k, v) => h`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    let last = '';
+    return h`${top}${place}${demo ? h`<p class="stop wide">${icon('warn')}<span>Made-up weather for the sample farm.</span></p>` : ''}${oldNote(w)}
+    <section class="wxhead">${F.skyIcon(sky, 'huge')}<div><p class="huge">${deg(c.temp)}</p><p><strong>${sky.text}</strong></p><p class="quiet">Forecast for ${X.clock(c.t)}, farm time</p></div></section>
+    ${says.length ? h`<section><div class="sec"><h2>For your work</h2></div><ul class="says full">${says.map(a => h`<li>${icon(a.icon)}<span><b>${a.title}</b>${a.text}</span></li>`)}</ul></section>` : ''}
+    ${next.length ? h`<section><div class="sec"><h2>Next 2 days, by hour</h2></div></section>
+    <div class="hours" tabindex="0" role="group" aria-label="Hours, slide sideways"><ol>${next.map(s => { const day = X.dayName(X.day(s.t), w.now), first = day !== last, sp = w.age === 'stale' ? null : X.sprayHour(w.d, s, w.place).ok; last = day; return h`<li class="${first ? 'first' : ''}"><i>${first ? day : ''}</i><b>${X.clock(s.t)}</b>${F.skyIcon(X.sky(s.sym))}<span class="sr">${X.sky(s.sym).text}</span><strong>${deg(s.temp)}</strong><span class="${s.rain >= 0.05 ? 'wet' : 'dry'}">${s.rain >= 0.05 ? X.mm(s.rain) : '0'}<small> mm</small></span><span>${F.windArrow(s.dir)}<span class="sr">Wind from ${X.from(s.dir)}</span> ${Math.round(s.wind)}</span>${sp == null ? '' : h`<em class="sp ${sp}">${SPRAY[sp]}</em>`}</li>`; })}</ol></div>
+    <section class="undo"><p class="quiet">Rain in mm for the hour. Wind in km/h, and the arrow shows where it blows to.${w.age === 'stale' ? '' : ' The last line is for spraying.'}</p></section>` : ''}
+    <section><div class="sec"><h2>Next ${days.length} days</h2></div><ul class="list days">${days.map(x => h`<li><span class="dname"><b>${X.dayName(x.iso, w.now)}</b>${x.full || x.iso !== X.day(w.now) ? '' : h`<small>from ${X.clock(x.from)}</small>`}</span>${F.skyIcon(x.sky)}<span class="grow"><b>${x.sky.text}</b><span>${x.rain < 0.05 ? '0' : X.mm(x.rain)} mm, wind ${Math.round(x.wind)} km/h</span>${x.loss == null ? '' : h`<span>Water loss ${X.mm(x.loss)} mm</span>`}</span><span class="hilo"><b>${deg(x.hi)}</b> ${deg(x.lo)}</span></li>`)}</ul></section>
+    <section><div class="sec"><h2>Now, by the forecast</h2></div><dl class="facts">${fact('Rain in the next 24 hours', `${X.mm(rain)} mm`)}${fact('Wind', `${Math.round(c.wind)} km/h from ${X.from(c.dir)}`)}${fact('Humidity', `${Math.round(c.rh)}%`)}${c.dew == null ? '' : fact('Dew forms at', deg(c.dew))}${c.cloud == null ? '' : fact('Cloud', `${Math.round(c.cloud)}% of the sky`)}${loss ? fact('Water lost by crops and soil', `${X.mm(loss.loss)} mm a day`) : ''}</dl>
+      <p class="quiet">1 mm of water on 1 cent of land is about 40 litres.</p></section>
+    ${aboutWeather(w)}`;
+  };
+  const aboutWeather = w => h`<section><div class="sec"><h2>About this forecast</h2></div>
+    ${w.d && !st().memory ? h`<p>Made ${madeOn(w.d, w.now)}, farm time. A new one comes about every 6 hours. The app gets it when it is open and has internet.</p>` : ''}
+    <p class="stop box">${icon('warn')}<span>Storm, cyclone and flood warnings are <b>not</b> in this app. For those, follow the <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">India Meteorological Department</a>.</span></p>
+    <p class="quiet">It gives rain in mm but not the chance of rain, and wind without gusts. Local showers can be missed. Look at the sky and feel the wind at the bed before you spray, and follow the label.</p>
+    <p class="quiet">A good hour to spray has wind of ${X.RULE.calm} to ${X.RULE.wind} km/h, air that is not too hot and dry, no rain for ${X.RULE.after} hours after, and is not close to sunrise or sunset. “Breezy” is up to ${X.RULE.breezy} km/h.</p>
+    <p class="quiet">Based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The advice, day totals and water loss are worked out by this app.</p></section>`;
+
   /* ---------- Today ---------- */
   V.today = () => {
     const tasks = st().list('task'), g = F.taskGroups(tasks), entries = st().list('entry'), money = st().list('money'), crops = liveCrops();
@@ -37,6 +94,7 @@
     ${F.draft ? h`<div class="note"><p>You have an unsaved ${F.draft.label}.</p><button class="btn small" data-act="draft">Continue</button><button class="btn small ghost" data-act="dropdraft">Discard</button></div>` : ''}
     ${nag ? h`<div class="note"><p>${last ? `Last backup was ${F.relDay(last)}` : 'There is no backup yet'}. ${n} changes are only on this phone.</p><button class="btn small" data-act="backup">Back up now</button></div>` : ''}
     <section class="beds" aria-label="Your beds">${crops.length ? h`<ul>${crops.map(c => bedRow(c, entries))}</ul>` : empty('Nothing is growing yet', 'Add a crop to follow its days, work, harvest and profit.', 'crop', 'Add a crop')}</section>
+    ${weatherCard()}
     <section><div class="sec"><h2>To do${due.length ? h` <span class="count">${due.length}</span>` : ''}</h2>${due.length ? h`<button class="link" data-act="sharetasks">${icon('share')} Send list</button>` : ''}</div>
       ${due.length ? h`<ul class="list">${due.map(taskRow)}</ul>` : h`<p class="quiet">${doneToday.length ? 'All of today’s work is done.' : 'Nothing is due today.'}${g.week.length ? ` Next: ${g.week[0].title}, ${F.relDay(g.week[0].due)}.` : ''}</p>`}</section>
     <section><div class="sec"><h2>Money in ${F.fmtMonth(ym).split(' ')[0]}</h2><button class="link" data-act="tab" data-tab="money">See all</button></div>
@@ -136,12 +194,13 @@
     <section><div class="sec"><h2>Backup</h2></div>${st().memory && !p.demo ? h`<p>This is a sample farm. Leave it to back up or restore your own.</p><button class="btn full" data-act="leavesample">Leave the sample farm</button></section>` : h`${st().memory ? h`<p>This is a sample farm. Nothing you change here is kept.</p>` : h`<p>${all} records are kept on this phone only. ${last ? `Last backup ${F.relDay(last)}, ${n} ${n === 1 ? 'change' : 'changes'} since.` : 'There is no backup yet.'}</p>`}
       <button class="btn full" data-act="backup">Save a backup file</button><p class="quiet">Choose Save to Files and pick iCloud Drive, so the backup outlives this phone. You can also mail it to yourself.</p>
       <label class="btn ghost full" for="restore">Open a backup file</label><input class="sr" type="file" id="restore" accept=".json,application/json"><p class="quiet">Use this on a new phone, or to join entries made on another phone.</p></section>`}
+    ${st().memory ? '' : h`<section><div class="sec"><h2>Weather</h2></div>${X.place() ? h`<p>The forecast is for ${X.place().name}.</p><button class="btn ghost full" data-act="open" data-sheet="place">Change the farm’s place</button>` : h`<p>Set the farm’s place to see rain, wind, and good times to spray and water.</p><button class="btn ghost full" data-act="open" data-sheet="place">Set the farm’s place</button>`}</section>`}
     <section><div class="sec"><h2>Accounts</h2></div><button class="btn ghost full" data-act="csv">Save money entries for Excel</button><p class="quiet">Saves the period picked on the Money screen.</p></section>
-    <section><div class="sec"><h2>About</h2></div><dl class="facts"><div><dt>Version</dt><dd>${F.VERSION}</dd></div><div><dt>Alerts at a set time</dt><dd>${p.native ? 'On' : 'Not in this version'}</dd></div><div><dt>Sends data to</dt><dd>Nobody</dd></div></dl></section>`;
+    <section><div class="sec"><h2>About</h2></div><dl class="facts"><div><dt>Version</dt><dd>${F.VERSION}</dd></div><div><dt>Alerts at a set time</dt><dd>${p.native ? 'On' : 'Not in this version'}</dd></div><div><dt>Your records are sent to</dt><dd>Nobody</dd></div><div><dt>The farm’s place is sent to</dt><dd>${!st().memory && X.place() ? 'MET Norway, for the forecast' : 'Nobody'}</dd></div></dl>${st().memory ? '' : h`<p class="quiet">MET Norway gets the place to about 1 km and this phone’s internet address. Words you type in the place search go to OpenStreetMap.</p>`}</section>`;
   };
 
   V.welcome = () => h`<div class="welcome"><div class="cropbed tall">${F.bed({ name: 'Tomato' }, { key: 'picking', grown: 1 })}${F.bed({ name: 'Small onion' }, { key: 'growing', grown: .7 })}${F.bed({ name: 'Green chilli' }, { key: 'picking', grown: 1 })}</div>
-    <h1 id="page-title" tabindex="-1">Your farm’s money, crops and work, in one place</h1><p>It works without internet, and everything stays on this phone.</p>
+    <h1 id="page-title" tabindex="-1">Your farm’s money, crops and work, in one place</h1><p>It works without internet, and your records stay on this phone.</p>
     ${!F.platform.installed ? h`<p class="note"><span>To install it, open the Share menu in Safari and choose <b>Add to Home Screen</b>. Then start from the new icon. Entries made in Safari do not move there.</span></p>` : ''}
     <button class="btn full" data-act="start">Start my farm</button><button class="btn ghost full" data-act="sample">Look around a sample farm</button><label class="link center" for="restore">I have a backup file</label><input class="sr" type="file" id="restore" accept=".json,application/json"></div>`;
 })(globalThis.Farm = globalThis.Farm || {});

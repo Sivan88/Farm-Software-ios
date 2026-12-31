@@ -219,6 +219,32 @@
     }
   };
 
+  /* ---------- the farm's place, for the weather ---------- */
+  S.place = {
+    title: () => 'The farm’s place',
+    body: () => {
+      const p = st().setting('place');
+      return h`<p>The forecast is for this place, wherever the phone is.</p>
+      <div class="f"><label for="q">Find a village, town or PIN code</label><div class="ask"><input id="q" name="q" type="text" enterkeyhint="search" autocomplete="off" maxlength="80"><button type="button" class="btn small" data-act="findplace">Find</button></div><div id="found" role="status"></div></div>
+      ${F.platform.native || !navigator.geolocation ? '' : h`<div class="f"><button type="button" class="btn ghost full" data-act="hereplace">${icon('pin')} Use where this phone is now</button><p class="hint" id="here">Only when you are at the farm.</p></div>`}
+      ${f.text('coords', 'Or its latitude and longitude', p ? `${p.lat}, ${p.lon}` : '', { ph: '10.12, 78.12', hint: 'In Google Maps, press and hold on the farm to see them.' })}
+      ${f.text('placename', 'Name to show', p && p.name, { ph: 'My farm', max: 40 })}
+      <p class="hint">Kept on this phone, to about 1 km. It is sent only to MET Norway, to get the forecast. The words you search for go to OpenStreetMap. Your records are never sent.</p>
+      ${p ? h`<button type="button" class="btn danger full" data-act="dropplace">Remove the place and stop the weather</button>` : ''}`;
+    },
+    save: async v => {
+      if (!clean(v.coords)) throw bad(clean(v.q) ? 'q' : 'coords', clean(v.q) ? 'Tap Find, then choose the place from the list.' : 'Find the place, or write its latitude and longitude.');
+      const c = F.wx.readCoords(v.coords);
+      if (!c) throw bad('coords', 'Write two numbers, like 10.12, 78.12.');
+      if (!F.wx.inIndia(c.lat, c.lon)) throw bad('coords', 'This place is not in India. The app shows India time only, so choose the farm’s own place.');
+      const lat = F.wx.coord(c.lat), lon = F.wx.coord(c.lon), name = clean(v.placename) || 'My farm', was = st().setting('place');
+      await st().setSetting('place', { lat, lon, name });
+      if (!was || was.lat !== lat || was.lon !== lon) F.wx.forget();
+      F.getWeather(true);
+      return `Weather is set for ${name}`;
+    }
+  };
+
   /* ---------- delete, restore ---------- */
   S.confirm = {
     title: () => 'Delete', plain: true,
