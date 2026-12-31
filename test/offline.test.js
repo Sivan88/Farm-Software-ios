@@ -9,7 +9,7 @@ test('the app opens without internet after the first start', async () => {
   class Req { constructor(u, o) { this.url = abs(u); Object.assign(this, o); } }
   new Function('self', 'caches', 'Request', 'fetch', 'location', fs.readFileSync(path.join(__dirname, '../www/sw.js'), 'utf8'))(self, caches, Req, get, { origin: 'https://x.test' });
   const run = async n => { let p; on[n]({ waitUntil: x => { p = x; } }); await p; };
-  await run('install'); await run('activate'); eq.deepEqual([...caches_.keys()], ['other', 'farm-0.1.0']);
+  await run('install'); await run('activate'); eq.deepEqual([...caches_.keys()], ['other', 'farm-' + require('../package.json').version]);
   net = false; let a; const ask = async r => { a = undefined; on.fetch({ request: { method: 'GET', mode: '', ...r }, respondWith: x => { a = x; } }); return a && await a; };
   eq.equal((await ask({ url: 'https://x.test/app/?from=home', mode: 'navigate' })).body, 'index.html');
   eq.equal((await ask({ url: 'https://x.test/app/js/app.js' })).body, 'js/app.js'); eq.equal(await ask({ url: 'https://else.test/x' }), undefined);

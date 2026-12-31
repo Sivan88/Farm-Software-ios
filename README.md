@@ -1,6 +1,6 @@
 # Farm Manager
 
-An iPhone app for a small vegetable farm: money, crops and tasks. Version 0.1.0, 31 December 2026.
+An iPhone app for a small vegetable farm: money, crops and tasks. Version 0.1.1, 31 December 2026.
 
 It is made of plain HTML, CSS and JavaScript, so there is nothing to build. The same `www` folder runs in two ways:
 
@@ -62,7 +62,7 @@ The first picking day and suggested tasks come from Tamil Nadu Agricultural Univ
     npm install
     npm test
 
-24 checks cover the rules and the real screens in a pretend browser (jsdom) with pretend phone storage. **Not tested:** a real iPhone, Safari, a simulator, the offline copy on a phone, and the compiled App Store wrapper.
+26 checks cover the rules and the real screens in a pretend browser (jsdom) with pretend phone storage. The "iPhone test" workflow also builds the App Store version, uses it in the iPhone simulator, closes and reopens it, and measures every screen. Its pictures are on the branch `iphone-pictures`. **Not tested:** a real iPhone, and the Home Screen version in Safari.
 
 ## Releases
 

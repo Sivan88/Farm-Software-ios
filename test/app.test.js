@@ -120,3 +120,10 @@ test('search and filters on Money', async () => {
   const s = a.$('#search'); s.value = 'pump'; s.dispatchEvent(new a.w.Event('input', { bubbles: true })); eq.equal(a.d.querySelectorAll('#entrylist li').length, 1); eq.equal(a.$('#search'), s, 'the keyboard stays open');
   s.value = ''; s.dispatchEvent(new a.w.Event('input', { bubbles: true })); await a.tap('[data-dir=due]'); eq.equal(a.d.querySelectorAll('#entrylist li').length, 3);
 });
+test('a message does not cover the next form', async () => {
+  const a = await start({ demo: true, now }); await a.tap('[data-act=done]'); eq.match(a.$('#toast').textContent, /Done/); await a.open('add'); eq.equal(a.$('#toast').textContent, '');
+});
+test('every form box is covered by the shared box style', () => {
+  const css = require('fs').readFileSync(require('path').join(__dirname, '../www/app.css'), 'utf8');
+  eq.match(css, /\.f input:not\(\[type=radio\]\):not\(\[type=checkbox\]\),\.f select,\.f textarea\{width:100%;min-height:50px/);
+});

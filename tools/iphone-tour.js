@@ -11,7 +11,9 @@
     const w = innerWidth, out = [...document.querySelectorAll('#app *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg,.sr,[hidden]') && (r.right > w + 1 || r.left < -1); });
     const cut = [...document.querySelectorAll('#app b,#app span,#app h1,#app h2,#app button,#app p,#app dd')].filter(e => !e.closest('svg,.sr,[hidden],.addgrid') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline');
     ok('width ' + name, !out.length && !cut.length, [...out, ...cut].slice(0, 4).map(e => `${e.tagName}.${e.className && e.className.baseVal === undefined ? e.className : ''}:${(e.textContent || '').trim().slice(0, 20)}`).join(' | '));
-    say('SHOT ' + name); await wait(2600);
+    const small = [...document.querySelectorAll('.f input:not([type=radio]):not([type=checkbox]),.f select,.f textarea')].filter(e => !e.closest('[hidden]') && (e.offsetHeight < 44 || e.offsetWidth < (e.closest('.unit') ? 40 : e.closest('.f').offsetWidth - 2)));
+    if ($('#form')) { const r = $('#form header').getBoundingClientRect(), v = visualViewport; ok('boxes ' + name, !small.length, small.map(e => `${e.id} ${e.offsetWidth}x${e.offsetHeight}`).join(' | ')); ok('Save in reach ' + name, r.top >= v.offsetTop - 1 && r.bottom < v.offsetTop + v.height, `top ${Math.round(r.top)} view ${Math.round(v.offsetTop)}+${Math.round(v.height)} of ${innerHeight}`); ok('no message on top ' + name, !$('#toast').textContent); }
+    say('SHOT ' + name); await wait(3200);
   };
   const scroll = y => { const s = $('.sheetbody') || $('#screen'); s.scrollTop = y; return wait(250); };
   await F.booted; await wait(800);
@@ -34,6 +36,6 @@
   await open('add'); await shot('add'); await tap('[data-act=close]');
   await open('expense'); fill({ category: 'Labour', workers: '3', wage: '450' }); await shot('expense'); await tap('[data-act=close]');
   await open('entry', { crop: 'c3', kind: 'harvest' }); fill({ kg: '20' }); await tap('#save'); await shot('spray-stop'); await tap('[data-act=close]');
-  await open('task'); await shot('task'); await tap('[data-act=close]'); await tap('[data-tab=today]'); await tap('[data-act=settings]'); await shot('settings');
+  await open('task'); await shot('task'); $('#note').focus(); await wait(1200); await shot('task-keyboard'); await tap('[data-act=close]'); await tap('[data-tab=today]'); await tap('[data-act=settings]'); await shot('settings');
   say('END');
 })();

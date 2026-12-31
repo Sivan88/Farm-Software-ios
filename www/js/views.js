@@ -69,7 +69,7 @@
     const quick = [['pick', 'Picking', 'entry', 'harvest'], ['sale', 'Sale', 'sale', ''], ['spend', 'Expense', 'expense', ''], ['work', 'Field work', 'entry', 'water']];
     return h`${head(c.name, h`<button class="link" data-act="open" data-sheet="crop" data-id="${id}">Edit</button>`, true)}
     <div class="cropbed">${F.bed(c, s)}</div>
-    <p class="lead">${s.text}</p><p class="quiet">${[c.variety, plot && plot.name, `${c.startWith || 'Planted'} ${F.fmtDate(c.startDate)}`].filter(Boolean).join(', ')}</p>
+    <p class="lead">${s.text}</p><p class="quiet">${[c.variety, plot && plot.name, `${c.startWith === 'Seed' ? 'Sown' : 'Planted'} ${F.fmtDate(c.startDate)}`].filter(Boolean).join(', ')}</p>
     ${w ? h`<p class="stop wide">${icon('warn')}<span>Do not pick before ${F.fmtDay(w.date)}. ${w.product} was sprayed on ${F.fmtDate(w.sprayed)}.</span></p>` : ''}
     ${c.finishedOn ? '' : h`<div class="quick">${quick.map(([i, l, sh, k]) => h`<button data-act="open" data-sheet="${sh}" data-crop="${id}" data-kind="${k}">${icon(i)}<span>${l}</span></button>`)}</div>`}
     <section><div class="sec"><h2>${x.left < 0 ? 'Loss so far' : 'Profit so far'}</h2></div><p class="huge ${x.left < 0 ? 'out' : ''}">${rs(Math.abs(x.left))}</p>

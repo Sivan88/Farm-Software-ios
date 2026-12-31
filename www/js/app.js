@@ -62,6 +62,7 @@
     const d = F.sheets[name], rec = o.id ? F.store.get(o.id) : null;
     if (o.id && !rec) return;
     if (!s.sheet) lastFocus = document.activeElement;
+    clearTimeout(toastTimer); $('#toast').innerHTML = '';
     s.sheet = { name, o, rec, sure: false };
     sheet.innerHTML = h`<form id="form" role="dialog" aria-modal="true" aria-labelledby="sheet-title" novalidate autocomplete="off"><header><button type="button" class="link" data-act="close">${d.plain ? 'Close' : 'Cancel'}</button><h2 id="sheet-title" tabindex="-1">${d.title(rec)}</h2>${d.plain ? h`<span class="link ghosty" aria-hidden="true">Close</span>` : h`<button type="submit" class="link strong" id="save">${d.button || 'Save'}</button>`}</header><div class="sheetbody">${d.body(rec, o)}</div></form>`;
     sheet.hidden = false; sheet.className = d.plain ? 'low' : '';
@@ -179,6 +180,19 @@
     if (e.key === 'Escape') { close(); draw(); }
     if (e.key === 'Tab') { const l = [...sheet.querySelectorAll('button,input,select,textarea')].filter(x => !x.closest('[hidden]') && !x.disabled); const a = l[0], z = l[l.length - 1]; if (e.shiftKey && (document.activeElement === a || document.activeElement.id === 'sheet-title')) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
   });
+  /* iPhone slides the whole page up behind the keyboard. Fit the app into the visible part instead, so Save stays in reach. */
+  const vv = globalThis.visualViewport;
+  if (vv) {
+    const fit = () => {
+      const up = innerWidth < 620 && innerHeight - vv.height > 120 && vv.scale < 1.01;
+      const was = document.body.classList.contains('keyboard');
+      document.body.classList.toggle('keyboard', up);
+      app.style.height = up ? vv.height + 'px' : ''; app.style.top = up ? vv.offsetTop + 'px' : ''; app.style.bottom = up ? 'auto' : '';
+      const el = document.activeElement;
+      if (up && !was && el && el.closest('.sheetbody') && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+  }
   /* the phone may sleep for days with the app open: show the new day when it wakes */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && F.store && !s.sheet && day !== F.today()) { s.ym = F.monthOf(F.today()); draw(); } });
 

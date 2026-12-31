@@ -1,6 +1,6 @@
 {
   "name": "farm-manager-iphone",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Wraps the app in ../www as a real iPhone app for TestFlight or the App Store",
   "scripts": { "project": "cap add ios --packagemanager SPM", "sync": "cap sync ios" },

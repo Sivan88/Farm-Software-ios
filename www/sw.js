@@ -1,6 +1,6 @@
 /* Keeps the app's own files on the phone, so it opens without internet.
    VERSION must change with every release: npm test compares it with core.js. */
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const CACHE = 'farm-' + VERSION;
 const FILES = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/core.js', 'js/store.js', 'js/platform.js', 'js/ui.js', 'js/sample.js', 'js/views.js', 'js/forms.js', 'js/app.js'];

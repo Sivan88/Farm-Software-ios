@@ -193,7 +193,7 @@
 
   /* ---------- records, backups ---------- */
   F.TYPES = ['plot', 'crop', 'entry', 'money', 'task', 'setting'];
-  F.VERSION = '0.1.0';
+  F.VERSION = '0.1.1';
   F.makeBackup = records => JSON.stringify({ app: 'farm-manager', format: 1, version: F.VERSION, savedAt: F.now().toISOString(), records });
   const okInt = v => Number.isSafeInteger(v) && v >= 0;
   const optDate = v => v == null || v === '' || F.isDate(v);
