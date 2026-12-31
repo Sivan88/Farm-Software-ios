@@ -30,9 +30,9 @@ Records stay in the app's own storage on the phone and are sent nowhere. The app
 
 ## Put it on an iPhone (Home Screen app)
 
-The `www` folder has to be on a website that starts with https. GitHub Pages is free for a public repository. The code is then public. The farm's records are not in it. Once the repository is public, set **Settings > Pages > Source** to **GitHub Actions**, and each release then updates the page by itself.
+The `www` folder has to be on a website that starts with https. GitHub Pages is free for a public repository. The code is then public. The farm's records are not in it. Each push to main updates the page by itself.
 
-1. Open the address in Safari on the iPhone.
+1. Open https://sivan88.github.io/Farm-Software-ios/ in Safari on the iPhone.
 2. Tap Share, then **Add to Home Screen**. Keep **Open as Web App** on if it is shown.
 3. Start the app from the new icon and tap **Start my farm**. Entries made in Safari itself do not move to the icon.
 

@@ -32,6 +32,10 @@ run() {
 }
 run first; run second
 xcrun simctl ui "$U" appearance dark; run third
+# the live install page in iPhone Safari
+xcrun simctl ui "$U" appearance light
+xcrun simctl openurl "$U" "https://sivan88.github.io/Farm-Software-ios/"; sleep 20
+xcrun simctl io "$U" screenshot --type=png pictures/safari-page.png >/dev/null 2>&1
 sips -Z 1000 pictures/*.png >/dev/null
 cp ./*.log pictures/ 2>/dev/null
 if grep -hq 'TOUR FAIL' first.log second.log third.log || ! grep -q 'TOUR END' first.log || ! grep -q 'TOUR END' second.log; then echo "The iPhone test found a fault."; exit 1; fi
