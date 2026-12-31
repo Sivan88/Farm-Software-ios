@@ -1,0 +1,49 @@
+# Every push is checked. On main, a version that has no release yet is released with its own zip.
+# A released version is never changed: a fix gets a new number.
+name: Check and release
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "release-${{ github.ref }}" }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs: { version: "${{ steps.v.outputs.version }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", V: "${{ needs.check.outputs.version }}", REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release this version if it is new
+        run: |
+          if gh release view "v$V" --repo "$REPO" >/dev/null 2>&1; then echo "v$V is already released."; exit 0; fi
+          awk -v v="$V" '$0 ~ "^## " {on = ($2 == v); next} on' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "CHANGELOG.md has no part for $V."; exit 1; }
+          git archive --format=zip --prefix="farm-app-$V/" -o "Farm-app-v$V.zip" HEAD
+          gh release create "v$V" "Farm-app-v$V.zip" --repo "$REPO" --target "$GITHUB_SHA" --title "Farm Manager $V" --notes-file notes.md
+  website:
+    # The page that an iPhone installs from. GitHub Pages is free only while the repository is public.
+    needs: [check, release]
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write, contents: read }
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: www }
+      - id: d
+        uses: actions/deploy-pages@v4

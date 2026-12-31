@@ -1,0 +1,39 @@
+/* Only for the iPhone test, never part of a release. It uses the app like a person would,
+   says "TOUR SHOT name" when a picture is due, and measures that nothing sticks out sideways. */
+(async () => {
+  const F = Farm, say = t => console.log('TOUR ' + t), wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q);
+  addEventListener('error', e => say('FAIL error ' + e.message)); addEventListener('unhandledrejection', e => say('FAIL promise ' + (e.reason && e.reason.message)));
+  const tap = async q => { const b = $(q); if (!b) return say('FAIL nothing to tap: ' + q); b.click(); await wait(350); };
+  const open = async (s, o = {}) => { const b = document.createElement('button'); b.dataset.act = 'open'; b.dataset.sheet = s; Object.assign(b.dataset, o); $('#app').append(b); b.click(); b.remove(); await wait(350); };
+  const fill = o => { for (const [k, v] of Object.entries(o)) { let el = $('#form').elements[k]; if (el instanceof RadioNodeList) { el = [...el].find(x => x.value === v); el.checked = true; } else if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } };
+  const ok = (name, yes, more = '') => say(`${yes ? 'PASS' : 'FAIL'} ${name} ${more}`);
+  const shot = async name => {
+    const w = innerWidth, out = [...document.querySelectorAll('#app *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg,.sr,[hidden]') && (r.right > w + 1 || r.left < -1); });
+    const cut = [...document.querySelectorAll('#app b,#app span,#app h1,#app h2,#app button,#app p,#app dd')].filter(e => !e.closest('svg,.sr,[hidden],.addgrid') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline');
+    ok('width ' + name, !out.length && !cut.length, [...out, ...cut].slice(0, 4).map(e => `${e.tagName}.${e.className && e.className.baseVal === undefined ? e.className : ''}:${(e.textContent || '').trim().slice(0, 20)}`).join(' | '));
+    say('SHOT ' + name); await wait(2600);
+  };
+  const scroll = y => { const s = $('.sheetbody') || $('#screen'); s.scrollTop = y; return wait(250); };
+  await F.booted; await wait(800);
+  say(`INFO ${navigator.userAgent} ${innerWidth}x${innerHeight} native=${F.platform.native}`);
+  if (F.store.isEmpty()) {
+    await shot('welcome'); await tap('[data-act=start]');
+    await open('crop'); fill({ preset: 'Tomato', plotId: 'new', newPlot: 'Bed 1', newCents: '25', startDate: F.addDays(F.today(), -70) }); await shot('newcrop'); await scroll(700); await shot('newcrop-end'); await tap('#save');
+    ok('crop is stored', F.store.list('crop').length === 1);
+    await open('sale'); fill({ kg: '42.5', rate: '24' }); ok('weight times rate', $('#amount').value === '1020', $('#amount').value); await shot('sale'); await scroll(700); await shot('sale-end'); await tap('#save'); await wait(300);
+    ok('sale is stored', F.store.list('money')[0].amount === 102000); await shot('saved');
+  } else {
+    ok('records are still there after closing', F.store.list('crop').length === 1 && F.store.list('money').length === 1 && F.store.list('money')[0].amount === 102000);
+    await shot('reopened');
+  }
+  F.real = F.store; F.store = await F.createStore({ memory: true, records: F.sample() }); F.state.sub = null; F.state.tab = 'today'; F.draw(true); await wait(300);
+  await shot('today'); await scroll(9999); await shot('today-end');
+  await tap('[data-tab=crops]'); await tap('#screen [data-id=c3]'); await shot('crop'); await scroll(520); await shot('crop-diary');
+  await tap('[data-tab=money]'); await shot('money'); await scroll(560); await shot('money-lists'); await scroll(1250); await shot('money-entries');
+  await tap('[data-tab=tasks]'); await shot('tasks'); await tap('[data-act=done]'); await shot('undo');
+  await open('add'); await shot('add'); await tap('[data-act=close]');
+  await open('expense'); fill({ category: 'Labour', workers: '3', wage: '450' }); await shot('expense'); await tap('[data-act=close]');
+  await open('entry', { crop: 'c3', kind: 'harvest' }); fill({ kg: '20' }); await tap('#save'); await shot('spray-stop'); await tap('[data-act=close]');
+  await open('task'); await shot('task'); await tap('[data-act=close]'); await tap('[data-tab=today]'); await tap('[data-act=settings]'); await shot('settings');
+  say('END');
+})();

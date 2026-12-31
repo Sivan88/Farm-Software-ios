@@ -1,0 +1,31 @@
+# Builds the app for a pretend iPhone on a Mac at GitHub, uses it, and keeps the pictures.
+# Started by hand (Actions, iPhone test, Run workflow) or by a push to the branch iphone-test.
+# Needs no Apple account. On a private repository it uses the free monthly allowance.
+name: iPhone test
+on:
+  workflow_dispatch:
+  push: { branches: [iphone-test] }
+permissions: { contents: read }
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Make the iPhone project
+        run: |
+          cp tools/iphone-tour.js www/js/iphone-tour.js
+          sed -i '' 's#</body>#<script src="js/iphone-tour.js"></script></body>#' www/index.html
+          cd iphone && npm install --no-audit --no-fund && npm run project
+          cp icon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+      - name: Build
+        run: |
+          xcodebuild -version
+          xcodebuild -project iphone/ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { tail -60 build.log; exit 1; }
+      - name: Use it
+        run: bash tools/iphone-test.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: iphone-pictures, path: pictures, retention-days: 7 }

@@ -1,0 +1,15 @@
+{
+  "name": "farm-manager-iphone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wraps the app in ../www as a real iPhone app for TestFlight or the App Store",
+  "scripts": { "project": "cap add ios --packagemanager SPM", "sync": "cap sync ios" },
+  "dependencies": {
+    "@capacitor/core": "8.7.2",
+    "@capacitor/ios": "8.7.2",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
+  },
+  "devDependencies": { "@capacitor/cli": "8.7.2" }
+}

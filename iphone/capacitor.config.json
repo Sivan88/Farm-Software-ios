@@ -1,0 +1,7 @@
+{
+  "appId": "in.farmmanager.app",
+  "appName": "Farm",
+  "webDir": "../www",
+  "ios": { "contentInset": "never", "backgroundColor": "#ffffff" },
+  "plugins": { "LocalNotifications": { "presentationOptions": ["banner", "list", "sound"] } }
+}
