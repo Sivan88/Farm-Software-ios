@@ -20,6 +20,8 @@ jobs:
         run: |
           mkdir -p asked && curl -sS -D asked/headers.txt -o asked/forecast.json -H "Origin: https://sivan88.github.io" -H "Referer: https://sivan88.github.io/" -A "Farm-Software-ios test https://github.com/${{ github.repository }}" "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=9.93&lon=78.12"
           cat asked/headers.txt
+          curl -sS -D asked/place-headers.txt -o asked/place.json -H "Origin: https://sivan88.github.io" -H "Referer: https://sivan88.github.io/" -A "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1" "https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=2&accept-language=en&q=Madurai"
+          echo "::notice title=Place search::$(head -1 asked/place-headers.txt | tr -d '\r') $(grep -i '^access-control-allow-origin' asked/place-headers.txt | tr -d '\r') $(head -c 150 asked/place.json)"
       - name: Make the iPhone project
         run: |
           cp tools/iphone-tour.js www/js/iphone-tour.js
